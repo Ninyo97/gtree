@@ -585,7 +585,7 @@ function hits(){
 }
 function speak(l){
   lang=l;try{localStorage.setItem('lang',l)}catch{}
-  document.documentElement.lang=l;document.title=t('title');
+  document.documentElement.lang=l;
   for(const x of ['gu','hi','en'])$(x).setAttribute('aria-pressed',l===x);
   for(const e of document.querySelectorAll('[data-t]'))e.textContent=t(e.dataset.t);
   for(const e of document.querySelectorAll('[data-label]'))e.setAttribute('aria-label',t(e.dataset.label));
