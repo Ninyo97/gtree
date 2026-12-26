@@ -75,6 +75,7 @@ svg.i,#views svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;
 #folds button,#zoom button{display:flex;align-items:center;gap:7px;border:0;border-radius:8px;background:none;min-height:38px;padding:0 11px;font-size:15px;font-weight:500;white-space:nowrap}
 #folds button:hover:enabled,#zoom button:hover{background:var(--soft)}#folds button:disabled{opacity:.4;cursor:default}
 body:not([data-view=tree]):not([data-view=side]) #folds,body[data-view=wheel] #zoom,body[data-view=list] #zoom{display:none}
+#credit{position:absolute;left:16px;bottom:8px;font-size:13px;opacity:.45;pointer-events:none;user-select:none;-webkit-user-select:none}
 #linkbar{z-index:3;bottom:16px;left:16px;right:16px;width:fit-content;max-width:calc(100% - 32px);margin:auto;display:flex;align-items:center;gap:14px;background:var(--ink);color:var(--bg);padding:6px 8px 6px 16px}
 #linkbar .btn{border-color:currentColor;flex:none}
 #pop{z-index:2;width:330px;max-width:calc(100% - 20px);max-height:calc(100% - 20px);overflow:auto;padding:14px 16px 16px}

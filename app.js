@@ -324,7 +324,7 @@ const LAYOUT={
 };
 // The part of the stage that the floating buttons don't cover
 function space(){
-  const top=isTree()?66:14, foot=14, side=phone.matches?10:22;
+  const top=isTree()?66:14, foot=34, side=phone.matches?10:22;
   return{x:side,y:top,w:stage.clientWidth-side*2,h:stage.clientHeight-top-foot};
 }
 function bounds(list){
