@@ -1,10 +1,11 @@
-// THE FAMILY TREE. Edit this list to correct or add names; the website updates itself.
+// THE STARTING TREE, as read from gtree.jpeg.
 //
-// How it works:
-//   - One line per person or couple. Two extra spaces at the start = one generation younger.
-//   - Write each name as: ગુજરાતી (English). Join partners with +
-//   - Put ? at the end of a name you are not sure about, e.g. કલ્પપ (Kalpap)?
-//   - A lone ? means someone is there but their name could not be read.
+// Visitors' edits are stored in the shared database and applied on top of this list by position.
+// Once people have started editing, DON'T add, remove or reorder lines here: use the website instead.
+//
+// Format: one line per person or couple, two extra spaces = one generation younger.
+//   ગુજરાતી (English), partners joined with +, a trailing ? = unsure, a lone ? = unreadable.
+//   Hindi spellings are worked out from the Gujarati.
 window.FAMILY = `
 ચુનીલાલ આણંદરામ ગાંધી (Chunilal Anandram Gandhi) + હરકોરબેન ચુનીલાલ ગાંધી (Harkorben Chunilal Gandhi)
   મગનલાલ (Maganlal) + કમળાબેન (Kamlaben)

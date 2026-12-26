@@ -1,0 +1,26 @@
+{
+  "rules": {
+    "changes": {
+      ".read": true,
+      "$change": {
+        ".write": "!data.exists() && newData.exists()",
+        ".validate": "newData.hasChildren(['op', 'id', 'at'])",
+        "op": { ".validate": "newData.isString() && newData.val().matches(/^(set|add|del|restore|move)$/)" },
+        "id": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40" },
+        "parent": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40" },
+        "at": { ".validate": "newData.val() === now" },
+        "people": {
+          "$i": {
+            ".validate": "$i.matches(/^[0-5]$/)",
+            "gu": { ".validate": "newData.isString() && newData.val().length <= 80" },
+            "hi": { ".validate": "newData.isString() && newData.val().length <= 80" },
+            "en": { ".validate": "newData.isString() && newData.val().length <= 80" },
+            "unsure": { ".validate": "newData.isBoolean()" },
+            "$other": { ".validate": false }
+          }
+        },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}

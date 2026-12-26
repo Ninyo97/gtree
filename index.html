@@ -1,243 +1,52 @@
 <!doctype html>
-<html lang="en">
+<html lang="gu" data-theme="peacock">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gandhi family tree</title>
-<meta name="description" content="An interactive wheel of the Gandhi family, in Gujarati and English.">
+<meta name="description" content="An interactive Gandhi family tree in Gujarati, Hindi and English. Anyone can correct or add names.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhai+2:wght@500;600;700&display=swap">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#f9bd2b,#2a0c1b);--ink:light-dark(#35091d,#ffe9bd);--panel:light-dark(#fff,#401429);--line:light-dark(#35091d40,#ffe9bd40);--hub:light-dark(#35091d,#f9bd2b);--hubink:light-dark(#fff,#35091d)}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.45 "Baloo Bhai 2","Gujarati Sangam MN","Noto Sans Gujarati",system-ui,sans-serif}
-.wrap{max-width:1240px;margin:auto;padding:20px max(16px,3vw) 32px}
-header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
-h1{font-size:clamp(30px,4.5vw,46px);line-height:1.1;margin:0;font-weight:700}
-h1 small{display:block;font-size:18px;font-weight:500}
-button,input{font:inherit;color:inherit}
-.tools{display:flex;flex-wrap:wrap;gap:10px}
-.seg{display:flex;border:2px solid var(--ink);border-radius:10px;overflow:hidden}
-.seg button{border:0;background:none;padding:0 14px;min-height:42px;cursor:pointer}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;margin-top:16px;align-items:start}
-#wheel{display:block;width:100%;max-height:calc(100vh - 130px);min-height:320px;user-select:none;-webkit-user-select:none}
-#wheel g{cursor:pointer;outline:none}
-#wheel path{stroke:var(--bg);stroke-width:2.5}
-#wheel g:hover path{filter:brightness(1.1)}
-#wheel g:focus-visible path,#wheel g.sel path{stroke:var(--ink);stroke-width:5}
-#wheel g.dim{opacity:.35}
-#wheel text{text-anchor:middle;dominant-baseline:central;font-weight:600;pointer-events:none}
-aside{background:var(--panel);border-radius:16px;padding:18px 20px}
-.find{position:relative}
-#q{width:100%;min-height:46px;padding:0 14px;border:2px solid var(--line);border-radius:10px;background:transparent;font-size:17px}
-#q::placeholder{color:inherit;opacity:.8}
-#hits{position:absolute;z-index:2;inset:52px 0 auto;background:var(--panel);border-radius:10px;box-shadow:0 8px 28px #0005;max-height:320px;overflow:auto}
-#hits button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:8px 14px;min-height:44px;cursor:pointer}
-#hits button:hover,.people button:hover{background:var(--line)}
-#hits small,#hits p{display:block;margin:0;font-size:14px}#hits p{padding:12px 14px}
-h2{font-size:28px;line-height:1.2;margin:18px 0 0}
-.en{margin:2px 0 0}
-h3{font-size:15px;font-weight:500;margin:16px 0 6px}
-.people{display:flex;flex-wrap:wrap;gap:8px}
-.people button{background:none;border:2px solid var(--line);border-radius:10px;padding:4px 12px;min-height:44px;cursor:pointer;text-align:left}
-.note{font-size:15px;border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
-#list{background:var(--panel);border-radius:16px;padding:14px 18px}
-#list details,#list .leaf{padding-left:20px}
-#list>details{padding-left:0}
-#list summary{display:list-item;padding:7px 0;cursor:pointer;margin-left:2px}
-#list .leaf{padding-block:7px}
-footer{margin-top:28px;font-size:16px;max-width:75ch}
-a{color:inherit;text-underline-offset:3px}
-[hidden]{display:none!important}
-@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}#wheel{max-height:none}.wrap{padding-inline:16px}}
-</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Gujarati:wght@500;600;700&family=Anek+Devanagari:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
-<div class="wrap">
 <header>
-  <h1 lang="gu">ગાંધી પરિવાર વૃક્ષ<small lang="en">Gandhi family tree</small></h1>
-  <div class="tools">
-    <div class="seg" role="group" aria-label="Language"><button id="gu" lang="gu">ગુજરાતી</button><button id="en">English</button></div>
-    <div class="seg" role="group" aria-label="View"><button id="vw">Wheel</button><button id="vl">List</button></div>
-  </div>
+  <h1 data-t="title"></h1>
+  <nav id="views" data-label="view"></nav>
+  <div class="seg" role="group" aria-label="Language"><button id="gu" lang="gu">ગુજરાતી</button><button id="hi" lang="hi">हिन्दी</button><button id="en" lang="en">English</button></div>
 </header>
-<main>
-  <div>
-    <svg id="wheel" viewBox="-500 -500 1000 1000" role="group" aria-label="Family wheel, oldest generation in the centre"></svg>
-    <div id="list" hidden></div>
+<p id="status" role="status" hidden></p>
+<main id="stage">
+  <svg id="canvas" role="group" data-label="title"><g id="cam"><g id="extra"></g><g id="links"></g><g id="boxes"></g></g></svg>
+  <svg id="wheel" viewBox="-500 -500 1000 1000" role="group" data-label="title"></svg>
+  <div id="list" hidden></div>
+  <div id="tools">
+    <div id="themes" role="group" data-label="theme"></div>
+    <div id="zoom"><button id="zout">−</button><button id="zin">+</button><button id="fit">⤢</button><button id="all"></button></div>
   </div>
-  <aside>
-    <div class="find"><input id="q" type="search" placeholder="Find a name" aria-label="Find a name in Gujarati or English" autocomplete="off"><div id="hits" hidden></div></div>
-    <div id="info" aria-live="polite"></div>
+  <aside id="side">
+    <div class="find"><input id="q" type="search" data-label="find" autocomplete="off"><div id="hits" hidden></div></div>
+    <div id="scroll">
+      <div id="info" aria-live="polite"></div>
+      <div id="about"><p><span data-t="about"></span> <a href="gtree.jpeg" data-t="original"></a></p><p id="canedit" data-t="anyone" hidden></p><button class="btn" id="history" data-t="recent" hidden></button></div>
+    </div>
   </aside>
 </main>
-<footer>
-  <p>Tap a couple to open their branch, and tap the centre to go back. These names were read from <a href="gtree.jpeg">a picture of the family chart</a>, so some are wrong or missing. A question mark means the name is unclear. Family links follow the way the chart is drawn. <a href="https://github.com/Ninyo97/gtree/edit/main/tree.js">Correct a name on GitHub</a>.</p>
-</footer>
-</div>
-<script src="tree.js"></script>
-<script>
-{
-const $=id=>document.getElementById(id), TAU=Math.PI*2, NS='http://www.w3.org/2000/svg';
-const still=matchMedia('(prefers-reduced-motion:reduce)');
-const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
-
-// Read tree.js into nodes
-const nodes=[], stack=[];
-for(const line of window.FAMILY.split('\n')){
-  if(!line.trim())continue;
-  const depth=Math.min(Math.floor(line.search(/\S/)/2),stack.length);
-  const people=line.trim().split(/\s*\+\s*/).map(s=>{
-    if(s==='?')return{gu:'?',en:'?',unsure:true};
-    const unsure=s.endsWith('?');if(unsure)s=s.slice(0,-1).trim();
-    const m=s.match(/^(.*?)\s*\((.*)\)$/);
-    return{gu:m?m[1]:s,en:m?m[2]:s,unsure};
-  });
-  const parent=depth?stack[depth-1]:null;
-  const n={people,depth,parent,kids:[]};
-  n.id=parent?`${parent.id}-${parent.kids.length+1}`:'1';
-  parent?.kids.push(n);stack.length=depth;stack.push(n);nodes.push(n);
-}
-const root=nodes[0], byId=new Map(nodes.map(n=>[n.id,n]));
-const weigh=n=>{n.s=n.kids.reduce((s,k)=>s+weigh(k),0);return n.w=Math.max(n.s,1,n.people.length*.85)};
-const place=(n,a,b)=>{n.a=a;n.b=b;let x=a;for(const k of n.kids){const y=x+(b-a)*k.w/n.s;place(k,x,y);x=y}};
-weigh(root);place(root,0,1);
-const height=n=>n.kids.length?1+Math.max(...n.kids.map(height)):0;
-const within=(n,top)=>{for(;n;n=n.parent)if(n===top)return true;return false};
-
-let lang='gu', focus=root, sel=root, view={a:0,b:1,d:0,h:height(root)}, raf=0;
-try{lang=localStorage.getItem('lang')==='en'?'en':'gu'}catch{}
-const nm=(p,l=lang)=>p[l]==='?'?'?':p[l]+(p.unsure?' ?':'');
-const title=(n,l=lang)=>n.people.map(p=>nm(p,l)).join(l==='gu'?' અને ':' and ');
-
-// Colours: one hue per branch, paler towards the younger generations
-const HUES=[['#b0123c','#c93458','#f7c9d2','#fde8ec'],['#1f3a8a','#3c58ab','#c9d4f4','#e6ecfc'],['#0a6656','#26796a','#bfe3da','#e0f3ee'],['#7a2482','#93429b','#e8c9ec','#f6e6f8']];
-const paint=n=>{let t=n;while(t.depth>1)t=t.parent;return HUES[root.kids.indexOf(t)%4][Math.min(n.depth,4)-1]};
-
-const ctx=document.createElement('canvas').getContext('2d');let widths=new Map();
-const width=s=>{if(!widths.has(s)){ctx.font='600 100px "Baloo Bhai 2","Gujarati Sangam MN","Noto Sans Gujarati",sans-serif';widths.set(s,ctx.measureText(s).width/100)}return widths.get(s)};
-
-const svg=$('wheel');
-for(const n of nodes){
-  const g=document.createElementNS(NS,'g');n.g=g;
-  n.p=g.appendChild(document.createElementNS(NS,'path'));
-  n.t=g.appendChild(document.createElementNS(NS,'text'));
-  g.setAttribute('role','button');g.setAttribute('tabindex','0');
-  n.p.style.fill=n.depth?paint(n):'var(--hub)';
-  n.t.style.fill=n.depth?(n.depth<3?'#fff':'#2a0c1b'):'var(--hubink)';
-  const go=()=>open(n===focus&&n.parent?n.parent:n);
-  g.addEventListener('click',go);
-  g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
-  svg.append(g);
-}
-const R=492, pt=(r,t)=>`${r*Math.sin(t)} ${-r*Math.cos(t)}`;
-function sector(r0,r1,a,b){
-  if(b-a>TAU-1e-4){const ring=r=>`M0 ${-r}A${r} ${r} 0 1 1 0 ${r}A${r} ${r} 0 1 1 0 ${-r}Z`;return ring(r1)+(r0>0?ring(r0):'')}
-  const big=b-a>Math.PI?1:0;
-  return `M${pt(r0,a)}L${pt(r1,a)}A${r1} ${r1} 0 ${big} 1 ${pt(r1,b)}L${pt(r0,b)}A${r0} ${r0} 0 ${big} 0 ${pt(r0,a)}Z`;
-}
-function lines(n){
-  if(n.depth)return n.people.map(p=>nm(p));
-  return n.people.map(p=>nm(p).split(' ')[0]);
-}
-function draw(){
-  const hub=view.h<.5?R*.8:R*.27, ring=(R-hub)/Math.max(view.h,1), k=1/(view.b-view.a);
-  const rad=d=>d<=0?0:Math.min(R,hub+(d-1)*ring);
-  for(const n of nodes){
-    const d=n.depth-view.d, r0=rad(d), r1=rad(d+1);
-    const a=Math.max(0,Math.min(1,(n.a-view.a)*k))*TAU-Math.PI/2, b=Math.max(0,Math.min(1,(n.b-view.a)*k))*TAU-Math.PI/2;
-    const show=b-a>.002&&r1-r0>2&&d>-1;
-    n.g.style.display=show?'':'none';if(!show)continue;
-    n.p.setAttribute('d',sector(r0,r1,a,b));n.p.setAttribute('fill-rule','evenodd');
-    const ls=lines(n), w=Math.max(...ls.map(width)), rows=ls.length*1.15, m=(a+b)/2;
-    let size,tf;
-    if(r0<1){size=Math.min(r1*1.5/w,r1*1.1/rows,54);tf=''}
-    else{
-      const rm=(r0+r1)/2, band=(r1-r0)*.86, span=Math.min(b-a,2.4);
-      const chord=2*r0*Math.sin(Math.min(span,Math.PI)/2)*.95;
-      const along=Math.min(chord/w,band*.9/rows,40), out=Math.min(band/w,(b-a)*r0*.92/rows,40);
-      const deg=m*180/Math.PI, x=rm*Math.sin(m), y=-rm*Math.cos(m);
-      let rot=along>=out*.9?deg:deg-90;
-      rot=((rot+180)%360+360)%360-180;
-      if(rot>90.01)rot-=180;else if(rot<-90.01)rot+=180;
-      size=Math.max(along>=out*.9?along:out,1);tf=`translate(${x} ${y}) rotate(${rot})`;
-    }
-    n.t.setAttribute('transform',tf);n.t.setAttribute('font-size',size);
-    const key=ls.join('|');
-    if(n.key!==key){n.key=key;n.t.replaceChildren(...ls.map(s=>{const t=document.createElementNS(NS,'tspan');t.textContent=s;return t}))}
-    [...n.t.children].forEach((t,i)=>{t.setAttribute('x',0);t.setAttribute('y',(i-(ls.length-1)/2)*size*1.15)});
-  }
-}
-function mark(){
-  for(const n of nodes){
-    n.g.classList.toggle('sel',n===sel&&n!==focus);
-    n.g.classList.toggle('dim',sel!==focus&&!within(sel,n)&&!within(n,sel));
-    n.g.setAttribute('aria-label',title(n)+(n===focus&&n.parent?', go back':''));
-  }
-}
-function move(glide){
-  const from={...view}, to={a:focus.a,b:focus.b,d:focus.depth,h:height(focus)}, t0=performance.now();
-  cancelAnimationFrame(raf);
-  const step=now=>{
-    const t=still.matches||!glide?1:Math.min(1,Math.max(0,now-t0)/600), e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
-    for(const key in to)view[key]=from[key]+(to[key]-from[key])*e;
-    draw();if(t<1)raf=requestAnimationFrame(step);
-  };
-  step(t0);
-}
-function open(n,push=true,glide=true){
-  sel=n;focus=n.kids.length?n:n.parent||n;
-  mark();move(glide);info();
-  if(push)history.pushState(null,'',n===root?location.pathname+location.search:'#'+n.id);
-}
-
-function group(box,head,list){
-  if(!list.length)return;
-  box.append(el('h3',head));const d=el('div',null,'people');
-  for(const n of list){const b=el('button',title(n));b.onclick=()=>open(n);d.append(b)}
-  box.append(d);
-}
-function info(){
-  const box=$('info'), other=lang==='gu'?'en':'gu', n=sel;
-  box.replaceChildren(el('h2',title(n)),el('p',title(n,other),'en'));
-  if(n.parent)group(box,'Previous generation',[n.parent]);
-  group(box,'Next generation',n.kids);
-  if(n.parent)group(box,'Same generation, same branch',n.parent.kids.filter(k=>k!==n));
-  if(n.people.some(p=>p.unsure))box.append(el('p','A question mark means this name was unclear in the chart. If you know it, please correct it.','note'));
-}
-
-function list(){
-  const make=n=>{
-    if(!n.kids.length)return el('div',title(n),'leaf');
-    const d=el('details');d.open=n.depth<2;d.append(el('summary',title(n)),...n.kids.map(make));return d};
-  $('list').replaceChildren(make(root));
-}
-function hits(){
-  const q=$('q').value.trim().toLowerCase(), box=$('hits');box.hidden=!q;if(!q)return;
-  const found=nodes.filter(n=>n.people.some(p=>p.gu.includes(q)||p.en.toLowerCase().includes(q)));
-  box.replaceChildren(...(found.length?found.map(n=>{
-    const b=el('button',title(n));if(n.parent)b.append(el('small','Under '+title(n.parent)));
-    b.onclick=()=>{$('q').value='';box.hidden=true;show('wheel');open(n)};return b}):[el('p','No one by that name. Try a shorter spelling.')]));
-}
-function show(v){$('wheel').style.display=v==='wheel'?'':'none';$('list').hidden=v==='wheel';$('vw').setAttribute('aria-pressed',v==='wheel');$('vl').setAttribute('aria-pressed',v!=='wheel')}
-function speak(l){
-  lang=l;try{localStorage.setItem('lang',l)}catch{}
-  $('gu').setAttribute('aria-pressed',l==='gu');$('en').setAttribute('aria-pressed',l==='en');
-  mark();draw();info();list();hits();
-}
-$('gu').onclick=()=>speak('gu');$('en').onclick=()=>speak('en');
-$('vw').onclick=()=>show('wheel');$('vl').onclick=()=>show('list');
-$('q').oninput=hits;
-$('q').onkeydown=e=>{if(e.key==='Enter')$('hits').querySelector('button')?.click();if(e.key==='Escape')$('hits').hidden=true};
-document.addEventListener('click',e=>{if(!e.target.closest('.find'))$('hits').hidden=true});
-const route=()=>open(byId.get(location.hash.slice(1))||root,false);
-addEventListener('popstate',route);
-show('wheel');speak(lang);open(byId.get(location.hash.slice(1))||root,false,false);
-document.fonts?.ready.then(()=>{widths=new Map();draw()});
-}
-</script>
+<dialog id="editor" aria-labelledby="etitle"><form id="form" novalidate>
+  <h2 id="etitle"></h2><p data-t="hint"></p>
+  <div id="rows"></div>
+  <p><button type="button" class="btn" id="partner" data-t="partner"></button></p>
+  <label id="under"><span data-t="under"></span><select id="parent"></select></label>
+  <p class="bad" id="err" role="alert"></p>
+  <div class="acts"><button class="btn main" id="save" data-t="save"></button><button type="button" class="btn" id="cancel" data-t="cancel"></button><button type="button" class="btn" id="remove" data-t="remove"></button></div>
+</form></dialog>
+<dialog id="recent" aria-labelledby="rtitle"><h2 id="rtitle" data-t="recent"></h2><p data-t="undohint"></p><ul id="log"></ul><p class="bad" id="rerr" role="alert"></p><button class="btn main" id="close" data-t="close"></button></dialog>
+<script src="config.js?v=2"></script>
+<script src="tree.js?v=2"></script>
+<script src="names.js?v=2"></script>
+<script src="text.js?v=2"></script>
+<script src="d3-hierarchy.min.js"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

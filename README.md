@@ -1,9 +1,30 @@
-# Gandhi family tree (ગાંધી પરિવાર વૃક્ષ)
+# Gandhi family tree (ગાંધી પરિવાર વૃક્ષ · गांधी परिवार वृक्ष)
 
-An interactive family tree: https://ninyo97.github.io/gtree/
+An interactive family tree in Gujarati, Hindi and English: https://ninyo97.github.io/gtree/
 
-## Correcting or adding a name
+## Turning on editing for visitors
 
-All the names are in [`tree.js`](tree.js), one person or couple per line. The instructions are at the top of that file. Edit it on GitHub and the website updates a minute or two after the change reaches `main`.
+GitHub Pages can't store anything, so visitors' edits are kept in a free Firebase database. Until it is connected, the public site is view-only.
 
-The names were read from [`gtree.jpeg`](gtree.jpeg), where some are unclear. Those are marked with `?`.
+1. Go to https://console.firebase.google.com and create a project. Google Analytics isn't needed.
+2. In the project, open **Realtime Database**, click **Create Database**, pick a location and start in **locked mode**.
+3. Open the **Rules** tab, replace everything there with the contents of [`database.rules.json`](database.rules.json), and click **Publish**.
+4. On the **Data** tab, copy the database address (it starts with `https://`).
+5. Put that address between the quotes after `FAMILY_DB` in [`config.js`](config.js), and commit to `main`.
+
+The address isn't a password, so it is fine for it to be public.
+
+## How editing works
+
+- Anyone can edit without an account. Every edit is added to a list of changes, and visitors can't alter or erase earlier ones. **Recent changes** on the site can undo any of them.
+- Undoing or removing a name hides it from the tree, but it stays in the public list of changes. To erase it completely, delete that entry under `changes` in the Firebase console.
+- To stop all editing, change `".write"` to `false` in the Firebase rules.
+- Once people have started editing, don't add, remove or reorder lines in `tree.js`. The saved edits depend on their positions.
+
+## Files
+
+- `tree.js`: the starting tree, read from `gtree.jpeg`. Unclear names are marked with `?`.
+- `text.js`: the words on the page in each language.
+- `names.js`: suggests a name's spelling in the other languages.
+- `style.css`: the colour themes are at the top. `FAMILY_THEME` in `config.js` sets the first one people see.
+- `app.js`: the views and editing. `d3-hierarchy.min.js` is a library (ISC licence) that arranges the bubbles.
