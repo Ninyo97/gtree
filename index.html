@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="gu" data-theme="peacock">
+<html lang="gu">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,33 +7,31 @@
 <meta name="description" content="An interactive Gandhi family tree in Gujarati, Hindi and English. Anyone can correct or add names.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Gujarati:wght@500;600;700&family=Anek+Devanagari:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Gujarati:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <header>
   <h1 data-t="title"></h1>
   <nav id="views" data-label="view"></nav>
-  <div class="seg" role="group" aria-label="Language"><button id="gu" lang="gu">ગુજરાતી</button><button id="hi" lang="hi">हिन्दी</button><button id="en" lang="en">English</button></div>
+  <select id="viewpick" data-label="view"></select>
+  <div class="find"><input id="q" type="search" data-label="find" autocomplete="off"><div id="hits" hidden></div></div>
+  <div class="seg" role="group" aria-label="Language"><button id="gu" lang="gu" aria-label="ગુજરાતી">ગુ</button><button id="hi" lang="hi" aria-label="हिन्दी">हि</button><button id="en" lang="en" aria-label="English">EN</button></div>
+  <div class="icons"><button id="history" data-tip="recent" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 12a8.500 8.500 0 1 0 2.700-6.200L3.500 8.500M3.500 3.500v5h5M12 7.500V12l3 2"/></svg></button><button id="look"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d=""/></svg></button><button id="help" data-tip="help"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 .01 0M9.500 9.500a2.500 2.500 0 1 1 3.600 2.200c-.8.4-1.100.9-1.100 1.800M12 16.700v.1"/></svg></button><span id="lookname" role="status" hidden></span></div>
 </header>
 <p id="status" role="status" hidden></p>
 <main id="stage">
   <svg id="canvas" role="group" data-label="title"><g id="cam"><g id="extra"></g><g id="links"></g><g id="boxes"></g><g id="tips" aria-hidden="true"></g><path id="ghost"/></g></svg>
   <svg id="wheel" viewBox="-500 -500 1000 1000" role="group" data-label="title"></svg>
   <div id="list" hidden></div>
-  <div id="linkbar" hidden><span id="linkmsg" role="status"></span><button class="btn" id="unlink" data-t="cancel"></button></div>
-  <div id="tools">
-    <div id="themes" role="group" data-label="theme"></div>
-    <div id="zoom"><button id="zout">−</button><button id="zin">+</button><button id="fit">⤢</button><button id="all"></button></div>
+  <div id="folds">
+    <button id="openall"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9l5-5 5 5M7 15l5 5 5-5"/></svg><span data-t="openall"></span></button><button id="shutall"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l5 5 5-5M7 20l5-5 5 5"/></svg><span data-t="shutall"></span></button><button id="open1"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-t="open1"></span></button><button id="shut1"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg><span data-t="shut1"></span></button>
   </div>
-  <aside id="side">
-    <div class="find"><input id="q" type="search" data-label="find" autocomplete="off"><div id="hits" hidden></div></div>
-    <div id="scroll">
-      <div id="info" aria-live="polite"></div>
-      <div id="about"><p><span data-t="about"></span> <a href="gtree.jpeg" data-t="original"></a></p><p id="canedit" data-t="anyone" hidden></p><button class="btn" id="history" data-t="recent" hidden></button></div>
-    </div>
-  </aside>
+  <div id="zoom"><button id="zout" data-tip="zout"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button id="zin" data-tip="zin"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="fit" data-tip="fit"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+  <div id="linkbar" hidden><span id="linkmsg" role="status"></span><button class="btn" id="unlink" data-t="cancel"></button></div>
+  <aside id="pop" hidden><button id="shutpop" data-tip="close">×</button><div id="info" aria-live="polite"></div></aside>
 </main>
+<dialog id="helpbox" aria-labelledby="htitle"><h2 id="htitle" data-t="title"></h2><p><span data-t="about"></span></p><p id="canedit" data-t="anyone" hidden></p><p><a href="gtree.jpeg" data-t="original"></a></p><button class="btn main" id="shuthelp" data-t="close"></button></dialog>
 <dialog id="editor" aria-labelledby="etitle"><form id="form" novalidate>
   <h2 id="etitle"></h2><p data-t="hint"></p>
   <div id="rows"></div>
@@ -43,11 +41,11 @@
   <div class="acts"><button class="btn main" id="save" data-t="save"></button><button type="button" class="btn" id="cancel" data-t="cancel"></button><button type="button" class="btn" id="remove" data-t="remove"></button></div>
 </form></dialog>
 <dialog id="recent" aria-labelledby="rtitle"><h2 id="rtitle" data-t="recent"></h2><p data-t="undohint"></p><ul id="log"></ul><p class="bad" id="rerr" role="alert"></p><button class="btn main" id="close" data-t="close"></button></dialog>
-<script src="config.js?v=3"></script>
+<script src="config.js?v=5"></script>
 <script src="tree.js?v=2"></script>
-<script src="names.js?v=4"></script>
-<script src="text.js?v=4"></script>
+<script src="names.js?v=5"></script>
+<script src="text.js?v=5"></script>
 <script src="d3-hierarchy.min.js"></script>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

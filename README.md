@@ -30,5 +30,5 @@ Opening `index.html` on your computer shows the starting tree, and edits there s
 - `tree.js`: the starting tree, read from `gtree.jpeg`. Unclear names are marked with `?`.
 - `text.js`: the words on the page in each language.
 - `names.js`: suggests spellings of a name in the other languages. It runs in the browser, so names aren't sent anywhere.
-- `style.css`: the colour themes are at the top. `FAMILY_THEME` in `config.js` sets the first one people see.
-- `app.js`: the views and editing. `d3-hierarchy.min.js` is a library (ISC licence) that arranges the bubbles.
+- `style.css`: the light and dark colours are at the top (standard Tailwind palette).
+- `app.js`: the views and editing. The tree tries many arrangements of each branch and uses the one that best fits the screen. `d3-hierarchy.min.js` is a library (ISC licence) that arranges the bubbles.
