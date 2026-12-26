@@ -46,6 +46,14 @@ h1{font-size:26px;line-height:1.2;font-weight:700;margin:0;flex:none}
 .n.bubble text{fill:var(--ink)}
 #links path{fill:none;stroke:var(--c);stroke-width:2;opacity:calc(var(--o,1)*.65);transition:stroke-width .2s}
 #links .dim{opacity:calc(var(--o,1)*.18)}#links .hot{stroke-width:4;opacity:var(--o,1)}
+#tips .tip{cursor:grab;touch-action:none}
+#tips circle{fill:var(--bg);stroke:var(--c);stroke-width:2.5;transition:r .15s}#tips .hit{fill:transparent;stroke:none}
+#tips .tip:hover circle:not(.hit){fill:var(--c);r:8px}
+.linking .tip{pointer-events:none}
+.linking .n{opacity:var(--o,1)}.linking .n.no{opacity:calc(var(--o,1)*.25)}.linking .n.aim .shape{stroke:var(--ink);stroke-width:5}
+#ghost{fill:none;stroke:var(--ink);stroke-width:3;stroke-dasharray:7 6;pointer-events:none}
+#linkbar{position:absolute;z-index:2;bottom:72px;left:16px;right:372px;width:fit-content;max-width:calc(100% - 388px);margin:auto;display:flex;align-items:center;gap:14px;background:var(--ink);color:var(--bg);border-radius:14px;padding:6px 8px 6px 16px;box-shadow:0 8px 28px #0005}
+#linkbar .btn{border-color:currentColor;flex:none}
 #extra text{fill:var(--ink);font-size:17px;font-weight:600;opacity:.8}
 #list{position:absolute;inset:0 370px 0 0;overflow:auto;padding:16px 24px 80px}
 #list details,#list .leaf{padding-left:22px}#list>details{padding-left:0}
@@ -82,13 +90,17 @@ body[data-view=galaxy] #all,body[data-view=bubbles] #all,body[data-view=rows] #a
 .btn{border:1.5px solid var(--ink);border-radius:12px;background:none;min-height:44px;padding:4px 16px}
 .btn.main{background:var(--ink);color:var(--panel)}
 .btn:disabled{opacity:.5;cursor:default}
-dialog{width:min(600px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:0;border-radius:16px;padding:20px;background:var(--panel);color:var(--ink)}
+dialog{width:min(680px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:0;border-radius:16px;padding:20px;background:var(--panel);color:var(--ink)}
 dialog::backdrop{background:#1a0510b0}
 dialog h2{margin:0 0 6px}dialog p{margin:0 0 12px}
 fieldset{border:2px solid var(--line);border-radius:12px;margin:0 0 12px;padding:12px}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 label{display:block;font-size:15px}
 label input:not([type=checkbox]),select{display:block;width:100%;min-height:44px;padding:0 10px;border:2px solid var(--line);border-radius:10px;background:var(--panel);color:inherit;font:inherit;font-size:17px}
+.picks{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.picks small{flex:1 0 100%;font-size:14px}
+.picks button{border:1.5px solid var(--line);border-radius:10px;background:none;min-height:40px;padding:2px 11px}
+.picks button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.picks .plain{border-color:transparent;text-decoration:underline;text-underline-offset:3px}
 .under{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
 .check{display:flex;gap:8px;align-items:center;min-height:44px}.check input{width:20px;height:20px}
 .bad{font-weight:700}
@@ -98,6 +110,7 @@ label input:not([type=checkbox]),select{display:block;width:100%;min-height:44px
 @media(max-width:520px){.three{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:1180px){header{flex-wrap:wrap}h1{flex:1}#views{order:3;flex:1 0 100%}}
 @media(max-width:860px){
+#linkbar{left:10px;right:10px;bottom:calc(34% + 62px);max-width:none}
 header{padding:10px 14px 6px}h1{font-size:21px}.seg button{padding:0 8px;font-size:15px}
 #stage{display:flex;flex-direction:column}
 #canvas,#wheel,#list{position:relative;inset:auto;width:100%;height:auto;flex:1;min-height:0}#wheel{margin-bottom:52px}#list{padding:8px 16px 60px}

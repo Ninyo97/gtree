@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Gujarati:wght@500;600;700&family=Anek+Devanagari:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <header>
@@ -18,9 +18,10 @@
 </header>
 <p id="status" role="status" hidden></p>
 <main id="stage">
-  <svg id="canvas" role="group" data-label="title"><g id="cam"><g id="extra"></g><g id="links"></g><g id="boxes"></g></g></svg>
+  <svg id="canvas" role="group" data-label="title"><g id="cam"><g id="extra"></g><g id="links"></g><g id="boxes"></g><g id="tips" aria-hidden="true"></g><path id="ghost"/></g></svg>
   <svg id="wheel" viewBox="-500 -500 1000 1000" role="group" data-label="title"></svg>
   <div id="list" hidden></div>
+  <div id="linkbar" hidden><span id="linkmsg" role="status"></span><button class="btn" id="unlink" data-t="cancel"></button></div>
   <div id="tools">
     <div id="themes" role="group" data-label="theme"></div>
     <div id="zoom"><button id="zout">−</button><button id="zin">+</button><button id="fit">⤢</button><button id="all"></button></div>
@@ -44,9 +45,9 @@
 <dialog id="recent" aria-labelledby="rtitle"><h2 id="rtitle" data-t="recent"></h2><p data-t="undohint"></p><ul id="log"></ul><p class="bad" id="rerr" role="alert"></p><button class="btn main" id="close" data-t="close"></button></dialog>
 <script src="config.js?v=3"></script>
 <script src="tree.js?v=2"></script>
-<script src="names.js?v=2"></script>
-<script src="text.js?v=2"></script>
+<script src="names.js?v=4"></script>
+<script src="text.js?v=4"></script>
 <script src="d3-hierarchy.min.js"></script>
-<script src="app.js?v=2"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

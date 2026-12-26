@@ -21,10 +21,14 @@ The address isn't a password, so it is fine for it to be public.
 - To stop all editing, change `".write"` to `false` in the Firebase rules.
 - Once people have started editing, don't add, remove or reorder lines in `tree.js`. The saved edits depend on their positions.
 
+## Trying things out safely
+
+Opening `index.html` on your computer shows the starting tree, and edits there stay in that browser. Only the public site reads or writes the shared database.
+
 ## Files
 
 - `tree.js`: the starting tree, read from `gtree.jpeg`. Unclear names are marked with `?`.
 - `text.js`: the words on the page in each language.
-- `names.js`: suggests a name's spelling in the other languages.
+- `names.js`: suggests spellings of a name in the other languages. It runs in the browser, so names aren't sent anywhere.
 - `style.css`: the colour themes are at the top. `FAMILY_THEME` in `config.js` sets the first one people see.
 - `app.js`: the views and editing. `d3-hierarchy.min.js` is a library (ISC licence) that arranges the bubbles.

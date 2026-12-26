@@ -43,10 +43,10 @@ function build(){
   const kids=new Map();
   for(const n of [...all.values()].sort((a,b)=>a.seq-b.seq))if(n.up&&!n.gone)kids.set(n.up,[...(kids.get(n.up)||[]),n]);
   nodes=[];
-  const grow=(raw,parent,depth)=>{const n={id:raw.id,people:raw.people,parent,depth,kids:[]};nodes.push(n);n.kids=(kids.get(raw.id)||[]).map(k=>grow(k,n,depth+1));return n};
+  const grow=(raw,parent,depth)=>{const n={id:raw.id,people:raw.people,parent,depth,kids:[]};nodes.push(n);n.kids=(kids.get(raw.id)||[]).map(k=>grow(k,n,depth+1));n.kids.forEach((k,i)=>k.i=i);return n};
   root=grow(all.get('1'),null,0);byId=new Map(nodes.map(n=>[n.id,n]));
   known=new Map();
-  for(const n of nodes)for(const p of n.people){const e=p.en.toLowerCase().split(/\s+/),g=p.gu.split(/\s+/);if(p.en&&p.gu&&e.length===g.length)e.forEach((w,i)=>known.set(w,g[i]))}
+  for(const n of nodes)for(const p of n.people){const e=p.en.toLowerCase().split(/\s+/),g=p.gu.split(/\s+/);if(p.en&&p.gu&&e.length===g.length)e.forEach((w,i)=>{known.set(w,g[i]);if(!known.has(Names.sound(w)))known.set(Names.sound(w),g[i])})}
   weigh(root);place(root,0,1);wedges();
 }
 const weigh=n=>{n.s=n.kids.reduce((s,k)=>s+weigh(k),0);return n.w=Math.max(n.s,1,n.people.length*.85)};
@@ -165,7 +165,7 @@ const VIEWS={
   rows:'M3 4h18M3 10h5M11 10h5M19 10h2M3 16h3M9 16h3M15 16h3M3 21h18',
   list:'M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1'};
 const THEMES=['peacock','porcelain','dusk','rose','graphite'];
-const stage=$('stage'), canvas=$('canvas'), cam=$('cam'), linkLayer=$('links'), boxLayer=$('boxes'), extra=$('extra');
+const stage=$('stage'), canvas=$('canvas'), cam=$('cam'), linkLayer=$('links'), boxLayer=$('boxes'), tipLayer=$('tips'), extra=$('extra');
 let mode='tree', opened=new Set(), camera={x:0,y:0,k:1}, now=new Map(), spots=new Map(), anim=0, dragged=false, whole=false;
 try{const v=localStorage.getItem('view');if(VIEWS[v])mode=v}catch{}
 const isTree=()=>mode==='tree'||mode==='side';
@@ -173,18 +173,25 @@ const make=(tag,cls)=>{const e=document.createElementNS(NS,tag);if(cls)e.setAttr
 
 function boxes(){
   if(!opened.size)for(const n of nodes)if(n.depth<2)opened.add(n.id);
-  linkLayer.replaceChildren();boxLayer.replaceChildren();
+  linkLayer.replaceChildren();boxLayer.replaceChildren();tipLayer.replaceChildren();
   for(const n of nodes){
     n.l=make('path');n.l.style.setProperty('--c',`var(--b${branch(n)})`);linkLayer.append(n.l);
     const g=n.e=make('g');dress(g,n);
     n.r=make('rect','shape');n.x=make('text');n.m=make('text','more');g.append(n.r,n.x,n.m);n.said='';
     const go=()=>{
+      if(linking){connect(n);return}
       if(isTree()&&n===sel&&n.kids.length){opened.has(n.id)?opened.delete(n.id):opened.add(n.id);paint(true,true)}
       else open(n)};
     g.addEventListener('click',()=>{if(!dragged)go()});
     g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
     g.addEventListener('focus',()=>{if(g.matches(':focus-visible'))frame([n],true)});
     boxLayer.append(g);
+    n.tips=n.parent?['source','target'].map(end=>{
+      const g=make('g','tip');g.style.setProperty('--c',`var(--b${branch(n)})`);
+      const hit=make('circle','hit'), dot=make('circle');hit.setAttribute('r',13);dot.setAttribute('r',5.5);g.append(hit,dot);
+      g.addEventListener('pointerdown',e=>{if(!e.button){e.stopPropagation();e.preventDefault();grab(n.id,end,e)}});
+      g.addEventListener('click',e=>e.stopPropagation());
+      tipLayer.append(g);return g}):[];
   }
 }
 const FS=17, LH=23;
@@ -199,8 +206,8 @@ const LAYOUT={
       if(!ks.length)return{w:c.w,mid:c.w/2,place:(x,y)=>put(n,x+c.w/2,y+c.h/2,c)};
       const bs=ks.map(block);
       if(ks.every(k=>!shown(k).length)){
-        const cs=ks.map(card), w=Math.max(c.w,28+Math.max(...cs.map(k=>k.w)));
-        return{w,mid:c.w/2,place(x,y){put(n,x+c.w/2,y+c.h/2,c);let yy=y+c.h+14;ks.forEach((k,i)=>{put(k,x+28+cs[i].w/2,yy+cs[i].h/2,{...cs[i],hang:true});yy+=cs[i].h+12})}};
+        const cs=ks.map(card), w=Math.max(c.w,46+Math.max(...cs.map(k=>k.w)));
+        return{w,mid:c.w/2,place(x,y){put(n,x+c.w/2,y+c.h/2,c);let yy=y+c.h+14;ks.forEach((k,i)=>{put(k,x+46+cs[i].w/2,yy+cs[i].h/2,{...cs[i],hang:true});yy+=cs[i].h+12})}};
       }
       let at=0;const xs=bs.map(b=>{const x=at;at+=b.w+30;return x}), total=at-30;
       const mid=(xs[0]+bs[0].mid+xs[xs.length-1]+bs[bs.length-1].mid)/2, pad=Math.max(0,c.w/2-mid);
@@ -310,15 +317,77 @@ function drawBox(n){
     n.m.setAttribute('x',s.w/2-16);n.m.setAttribute('y',1);
   }
   const p=n.parent&&now.get(n.parent.id), none=hide||!p||mode==='bubbles'||mode==='rows';
-  n.l.style.display=none?'none':'';if(none)return;
+  n.l.style.display=none?'none':'';
+  const near=n===sel||n.parent===sel, tips=ready&&!none&&s.o>.95&&(isTree()||near);
+  for(const g of n.tips)g.style.display=tips?'':'none';
+  if(none)return;
   n.l.style.setProperty('--o',s.o);
-  let d;
-  if(mode==='galaxy'){const m=.5;d=`M${p.x} ${p.y}Q${p.x+(s.x-p.x)*m+(p.x?p.x*.12:0)} ${p.y+(s.y-p.y)*m+(p.y?p.y*.12:0)} ${s.x} ${s.y}`}
-  else if(mode==='side'){const a=p.x+p.w/2, b=s.x-s.w/2, m=(a+b)/2;d=`M${a} ${p.y}C${m} ${p.y} ${m} ${s.y} ${b} ${s.y}`}
-  else if(s.hang){const a=p.x-p.w/2+14, b=s.x-s.w/2;d=`M${a} ${p.y+p.h/2}V${s.y-8}Q${a} ${s.y} ${a+8} ${s.y}H${b}`}
-  else{const a=p.y+p.h/2, b=s.y-s.h/2, m=(a+b)/2;d=`M${p.x} ${a}C${p.x} ${m} ${s.x} ${m} ${s.x} ${b}`}
-  n.l.setAttribute('d',d);
+  // Links leave the parent side by side, so that each end can be picked up on its own
+  const fan=(room,gap)=>(n.i-(n.parent.kids.length-1)/2)*Math.min(gap,room*.8/n.parent.kids.length);
+  let d, from, to;
+  if(mode==='galaxy'){
+    const cx=(p.x+s.x)/2+p.x*.12, cy=(p.y+s.y)/2+p.y*.12, on=u=>[(1-u)**2*p.x+2*u*(1-u)*cx+u*u*s.x,(1-u)**2*p.y+2*u*(1-u)*cy+u*u*s.y];
+    d=`M${p.x} ${p.y}Q${cx} ${cy} ${s.x} ${s.y}`;from=on(n.depth<2?.46:.5);to=on(n.depth<2?.62:.82);
+  }else if(mode==='side'){const a=p.x+p.w/2, y=p.y+fan(p.h,17), b=s.x-s.w/2, m=(a+b)/2;d=`M${a} ${y}C${m} ${y} ${m} ${s.y} ${b} ${s.y}`;from=[a,y];to=[b,s.y]}
+  else if(s.hang){const a=p.x-p.w/2+14, b=s.x-s.w/2;d=`M${a} ${p.y+p.h/2}V${s.y-8}Q${a} ${s.y} ${a+8} ${s.y}H${b}`;from=[a+3,s.y-3];to=[b,s.y]}
+  else{const x=p.x+fan(p.w,28), a=p.y+p.h/2, b=s.y-s.h/2, m=(a+b)/2;d=`M${x} ${a}C${x} ${m} ${s.x} ${m} ${s.x} ${b}`;from=[x,a];to=[s.x,b]}
+  n.l.setAttribute('d',d);n.ends={source:from,target:to};
+  n.tips[0].setAttribute('transform',`translate(${from})`);n.tips[1].setAttribute('transform',`translate(${to})`);
 }
+
+// ---- Changing a link: drag either end onto someone, or tap the end and then tap them
+let linking=null;
+// What picking a person would do, or null when it isn't possible
+function plan(id,end,to){
+  const child=byId.get(id), from=child?.parent;if(!from||!to)return null;
+  if(end==='source')return to===from||within(to,child)?null:{moves:[[child,to]]};
+  // The new child must not already be above this parent, or be one of their children
+  if(to===child||to.parent===from||within(from,to))return null;
+  // The two people trade places, unless the new child comes from below the old one
+  return{moves:within(to,child)?[[to,from]]:[[to,from],[child,to.parent]]};
+}
+const under=(x,y)=>{const g=document.elementFromPoint(x,y)?.closest?.('#boxes .n');return g&&nodes.find(n=>n.e===g)};
+function trace(x,y){
+  const n=byId.get(linking.id);if(!n?.ends){letGo();return}
+  const b=canvas.getBoundingClientRect(), keep=n.ends[linking.end==='source'?'target':'source'];
+  $('ghost').setAttribute('d',`M${keep}L${(x-b.left-camera.x)/camera.k} ${(y-b.top-camera.y)/camera.k}`);
+  const over=under(x,y);for(const m of nodes)m.e.classList.toggle('aim',m===over&&!!plan(linking.id,linking.end,m));
+}
+function grab(id,end,e){
+  letGo();
+  const n=byId.get(id), x0=e.clientX, y0=e.clientY, stop=new AbortController();
+  linking={id,end,stop,held:true};
+  canvas.classList.add('linking');for(const m of nodes)m.e.classList.toggle('no',!plan(id,end,m));
+  $('linkmsg').textContent=t(end==='source'?'newparent':'newchild').replace('{a}',title(n)).replace('{b}',title(n.parent));$('linkbar').hidden=false;
+  let far=false;const on=(k,f)=>addEventListener(k,f,{signal:stop.signal});
+  on('pointermove',m=>{if(Math.hypot(m.clientX-x0,m.clientY-y0)>6)far=true;if(far&&(linking.held||!fingers.size))trace(m.clientX,m.clientY)});
+  on('pointerup',u=>{
+    if(!linking?.held)return;linking.held=false;linking.at=performance.now();
+    if(!far)return;                       // a tap: wait for a second tap on a person
+    const to=under(u.clientX,u.clientY);if(to)connect(to);else letGo();
+  });
+  on('pointercancel',()=>{if(linking?.held)letGo()});
+  on('keydown',k=>{if(k.key==='Escape')letGo()});
+}
+function letGo(){
+  if(!linking)return;linking.stop.abort();linking=null;
+  canvas.classList.remove('linking');$('linkbar').hidden=true;$('ghost').removeAttribute('d');
+  for(const m of nodes)m.e.classList.remove('no','aim');
+}
+async function connect(to){
+  const p=plan(linking.id,linking.end,to);
+  if(!p){$('linkmsg').textContent=t('cantlink');return}
+  letGo();
+  const say=p.moves.map(([a,b])=>t('moveask').replace('{a}',title(a)).replace('{b}',title(b))).join('\n');
+  if(!confirm(say))return;
+  const steps=p.moves.map(([a,b])=>({op:'move',id:a.id,parent:b.id}));
+  try{for(const c of steps)await send(c);const n=byId.get(steps[0].id);if(n)open(n)}catch{alert(t('failed'))}
+}
+// The tap that picks up a dot must not also count as choosing whatever is beneath it
+canvas.addEventListener('click',e=>{if(linking&&performance.now()-linking.at<80)e.stopPropagation()},true);
+canvas.addEventListener('click',e=>{if(linking&&!(performance.now()-linking.at<80)&&!dragged&&!e.target.closest('.n'))letGo()});
+$('unlink').onclick=letGo;
+
 const aim=()=>cam.setAttribute('transform',`translate(${camera.x} ${camera.y}) scale(${camera.k})`);
 function zoom(f,x,y){
   cancelAnimationFrame(anim);if(spots.size){now=new Map([...spots].map(([k,s])=>[k,{...s}]));for(const n of nodes)drawBox(n)}
@@ -359,6 +428,7 @@ function tabs(){
   $('all').textContent=nodes.every(n=>!n.kids.length||opened.has(n.id))?t('shut'):t('openall');
 }
 function show(v,glide=true){
+  letGo();
   const from=mode;mode=v;try{localStorage.setItem('view',v)}catch{}
   document.body.dataset.view=v;
   $('wheel').style.display=v==='wheel'?'':'none';$('list').hidden=v!=='list';
@@ -412,8 +482,10 @@ function speak(l){
 for(const x of ['gu','hi','en'])$(x).onclick=()=>speak(x);
 
 // Where edits are kept: the shared database, or this browser only when previewing on a computer
-const DB=(window.FAMILY_DB||'').trim().replace(/\/+$/,'');
-const preview=!DB&&(location.protocol==='file:'||['localhost','127.0.0.1'].includes(location.hostname));
+// A copy opened on a computer never touches the public database, so it is safe to try things there
+const isLocal=u=>/^(file:|https?:\/\/(localhost|127\.0\.0\.1)([:/]|$))/.test(u);
+const setDB=(window.FAMILY_DB||'').trim().replace(/\/+$/,''), local=isLocal(location.href);
+const DB=local&&!isLocal(setDB)?'':setDB, preview=local&&!DB;
 let ready=preview, trouble=false;
 function status(){
   const key=trouble?'offline':preview?'preview':'';
@@ -421,6 +493,7 @@ function status(){
   $('history').hidden=$('canedit').hidden=!ready;
 }
 function refresh(){
+  letGo();
   const s=sel?.id, f=focus?.id;build();
   sel=byId.get(s)||byId.get(f)||root;focus=sel.kids.length?sel:sel.parent||sel;
   mark();info();list();paint(true);hits();status();if($('recent').open)showLog();
@@ -446,22 +519,44 @@ function listen(){
 }
 
 // The edit form
-const LANGS=[['gu','ગુજરાતી'],['hi','हिन्दी'],['en','English']];
+const LANGS=[['en','English'],['gu','ગુજરાતી'],['hi','हिन्दी']];
 let target=null, parentOf=null;
 function addRow(p={gu:'',hi:'',en:'',unsure:false}){
-  const f=el('fieldset'), three=el('div',null,'three'), own=new Set(), inputs={};
+  const f=el('fieldset'), three=el('div',null,'three'), own=new Set(), inputs={}, picks={}, more={};
+  // Spellings to tap, for anyone without a Gujarati or Hindi keyboard
+  const choices=()=>{
+    const en=inputs.en.value.trim(), all=en&&Names.script(en)==='en'?Names.options(en,known):{gu:[],hi:[]};
+    for(const l of ['gu','hi']){
+      const same=en===p.en, list=all[l].filter(s=>s!==p[l]);
+      if(p[l]&&list.length)same?list.unshift(p[l]):list.push(p[l]);
+      const box=picks[l];box.replaceChildren();if(!list.length)continue;
+      box.append(el('small',t('pick')));
+      for(const s of more[l]?list:list.slice(0,6)){
+        const b=el('button',s);b.type='button';b.lang=l;b.setAttribute('aria-pressed',s===inputs[l].value);
+        b.onclick=()=>{
+          own.add(l);f.unsure.checked=false;inputs[l].value=s;
+          const o=l==='gu'?'hi':'gu';if(!own.has(o))inputs[o].value=Names.suggest(s,known)[o];
+          choices();[...picks[l].querySelectorAll('button')].find(x=>x.textContent===s)?.focus()};
+        box.append(b);
+      }
+      if(!more[l]&&list.length>6){const b=el('button',t('more'),'plain');b.type='button';b.onclick=()=>{more[l]=true;choices();picks[l].querySelectorAll('button')[6]?.focus()};box.append(b)}
+    }
+  };
   for(const [l,label] of LANGS){
     const lab=el('label',label), i=el('input');i.maxLength=80;i.value=p[l];i.lang=l;i.name=l;i.autocomplete='off';
-    i.oninput=()=>{own.add(l);f.unsure.checked=false;const s=Names.suggest(i.value,known);for(const k in s)if(k!==l&&!own.has(k))inputs[k].value=s[k]};
-    inputs[l]=i;lab.append(i);three.append(lab);
+    i.oninput=()=>{own.add(l);f.unsure.checked=false;const s=Names.suggest(i.value,known);for(const k in s)if(k!==l&&!own.has(k))inputs[k].value=s[k];choices()};
+    const cell=el('div');inputs[l]=i;lab.append(i);cell.append(lab);
+    if(l!=='en'){picks[l]=el('div',null,'picks');cell.append(picks[l])}
+    three.append(cell);
   }
   const under=el('div',null,'under'), check=el('label',null,'check'), c=el('input');c.type='checkbox';c.checked=p.unsure;check.append(c,el('span',t('unsure')));
-  f.unsure=c;f.inputs=inputs;
+  f.unsure=c;f.inputs=inputs;choices();
   under.append(check,button('take',()=>{f.remove();rowsChanged()}));
   f.append(three,under);$('rows').append(f);rowsChanged();return f;
 }
 function rowsChanged(){const all=[...$('rows').children];all.forEach(f=>f.querySelector('.btn').hidden=all.length<2);$('partner').hidden=all.length>=6}
 function edit(n,parent=null){
+  letGo();
   target=n;parentOf=parent;$('err').textContent='';$('save').disabled=false;
   $('etitle').textContent=n?t('edit'):t('addunder')+' '+title(parent);
   $('rows').replaceChildren();(n?n.people:[undefined]).forEach(p=>addRow(p));
